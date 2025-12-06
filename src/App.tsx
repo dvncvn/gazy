@@ -1,12 +1,35 @@
+import { useEffect } from 'react';
 import { AppStateProvider, useAppState } from './state/AppState';
 import CanvasShell from './components/CanvasShell';
 import P5Canvas from './components/P5Canvas';
 import TopBar from './components/TopBar';
 import ControlPanel from './components/ControlPanel';
+import UIIndicator from './components/UIIndicator';
+import { setupKeyboardShortcuts } from './utils/keyboardShortcuts';
 import { shoegazeNoiseScene } from './scenes/shoegazeNoiseScene';
 
 function AppContent() {
-  const { settings, isPaused, uiVisible } = useAppState();
+  const {
+    settings,
+    isPaused,
+    uiVisible,
+    toggleUI,
+    togglePause,
+    randomizeSettings,
+    updateSettings,
+  } = useAppState();
+
+  // Set up keyboard shortcuts
+  useEffect(() => {
+    const cleanup = setupKeyboardShortcuts(
+      toggleUI,
+      togglePause,
+      randomizeSettings,
+      updateSettings,
+      settings
+    );
+    return cleanup;
+  }, [toggleUI, togglePause, randomizeSettings, updateSettings, settings]);
 
   return (
     <div className="w-full h-full bg-black text-white overflow-hidden relative">
@@ -29,6 +52,9 @@ function AppContent() {
           <ControlPanel />
         </>
       )}
+
+      {/* UI Indicator when hidden */}
+      {!uiVisible && <UIIndicator visible={!uiVisible} />}
     </div>
   );
 }
