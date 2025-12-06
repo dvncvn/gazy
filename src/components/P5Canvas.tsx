@@ -6,13 +6,14 @@ interface P5CanvasProps {
   settings: SceneSettings;
   sketch: (p: p5, settings: SceneSettings) => void;
   className?: string;
+  isPaused?: boolean;
 }
 
 /**
  * React-friendly p5.js canvas component
  * Creates and manages a p5 instance, re-renders when settings change
  */
-export default function P5Canvas({ settings, sketch, className = '' }: P5CanvasProps) {
+export default function P5Canvas({ settings, sketch, className = '', isPaused = false }: P5CanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const p5InstanceRef = useRef<p5 | null>(null);
   const settingsRef = useRef<SceneSettings>(settings);
@@ -21,6 +22,17 @@ export default function P5Canvas({ settings, sketch, className = '' }: P5CanvasP
   useEffect(() => {
     settingsRef.current = settings;
   }, [settings]);
+
+  // Handle pause/resume
+  useEffect(() => {
+    if (p5InstanceRef.current) {
+      if (isPaused) {
+        p5InstanceRef.current.noLoop();
+      } else {
+        p5InstanceRef.current.loop();
+      }
+    }
+  }, [isPaused]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -34,6 +46,7 @@ export default function P5Canvas({ settings, sketch, className = '' }: P5CanvasP
         const width = container.clientWidth;
         const height = container.clientHeight;
         p.createCanvas(width, height);
+        p.frameRate(60); // Ensure 60fps
       };
 
       p.draw = () => {

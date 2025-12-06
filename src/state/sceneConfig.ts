@@ -55,7 +55,7 @@ export type Preset = {
  */
 export const defaultSceneSettings: SceneSettings = {
   grain: {
-    enabled: true,
+    enabled: false,
     intensity: 30,
     size: 2,
     seed: 0,

@@ -18,7 +18,14 @@ export function shoegazeNoiseScene(p: p5, settings: SceneSettings) {
   }
 
   // Clear with slight fade for motion trails (optional)
-  p.background(0, 0, 0, 10);
+  // Use full clear for better performance - trails can be added later if needed
+  p.background(0, 0, 0, 255);
+
+  // Draw constantly evolving Perlin noise background shape
+  drawEvolvingNoiseBackground(p, settings);
+
+  // Draw dynamic background elements with Perlin noise
+  drawDynamicBackground(p, settings);
 
   // Draw gradient background
   drawGradient(p, settings);
@@ -35,6 +42,138 @@ export function shoegazeNoiseScene(p: p5, settings: SceneSettings) {
 
   // Apply post-processing effects
   applyPostFx(p, settings);
+}
+
+/**
+ * Draw constantly evolving Perlin noise background shape
+ */
+function drawEvolvingNoiseBackground(p: p5, settings: SceneSettings) {
+  const { gradient, colorAdjust, motion } = settings;
+  const width = p.width;
+  const height = p.height;
+  
+  p.push();
+  p.colorMode(p.RGB, 255);
+  
+  // Create a large evolving shape using Perlin noise
+  const noiseScale = 0.005;
+  const numPoints = 32; // More points for smoother shape
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const baseRadius = Math.min(width, height) * 0.6;
+  
+  // Get base color from gradient
+  const baseColor = p.color(gradient.colors[0]);
+  let shapeColor = applyColorAdjustments(p, baseColor, colorAdjust);
+  
+  // Add transparency
+  const alpha = 80 * gradient.blend;
+  p.colorMode(p.RGB, 255);
+  const r = p.red(shapeColor);
+  const g = p.green(shapeColor);
+  const b = p.blue(shapeColor);
+  shapeColor = p.color(r, g, b, alpha);
+  
+  p.fill(shapeColor);
+  p.noStroke();
+  
+  // Create evolving blob shape
+  p.beginShape();
+  for (let i = 0; i < numPoints; i++) {
+    const angle = (i / numPoints) * Math.PI * 2;
+    
+    // Use multiple noise layers for complex evolution
+    const noise1 = p.noise(
+      centerX * noiseScale + p.cos(angle) * 0.2,
+      centerY * noiseScale + p.sin(angle) * 0.2,
+      time * 0.1
+    );
+    const noise2 = p.noise(
+      centerX * noiseScale * 2 + p.cos(angle) * 0.3,
+      centerY * noiseScale * 2 + p.sin(angle) * 0.3,
+      time * 0.15 + 100
+    );
+    const noise3 = p.noise(
+      centerX * noiseScale * 0.5 + p.cos(angle) * 0.1,
+      centerY * noiseScale * 0.5 + p.sin(angle) * 0.1,
+      time * 0.08 + 200
+    );
+    
+    // Combine noise layers
+    const combinedNoise = (noise1 * 0.5 + noise2 * 0.3 + noise3 * 0.2);
+    const radius = baseRadius * (0.7 + combinedNoise * 0.6) * (1 + motion.pulseIntensity * 0.3);
+    
+    // Add jitter movement
+    const jitterX = p.sin(angle + time * 0.5) * motion.jitterAmount * radius * 0.2;
+    const jitterY = p.cos(angle + time * 0.7) * motion.jitterAmount * radius * 0.2;
+    
+    const x = centerX + p.cos(angle) * radius + jitterX;
+    const y = centerY + p.sin(angle) * radius + jitterY;
+    
+    p.vertex(x, y);
+  }
+  p.endShape(p.CLOSE);
+  
+  p.pop();
+}
+
+/**
+ * Draw dynamic background elements using Perlin noise (optimized)
+ */
+function drawDynamicBackground(p: p5, settings: SceneSettings) {
+  const { gradient, colorAdjust, motion } = settings;
+  const width = p.width;
+  const height = p.height;
+  
+  p.push();
+  p.colorMode(p.RGB, 255);
+  
+  // Reduced number of elements for better performance
+  const numElements = 4;
+  const noiseScale = 0.002;
+  
+  for (let i = 0; i < numElements; i++) {
+    const phase = (time * 0.3 + i * 1.2) % (Math.PI * 2);
+    
+    // Simplified noise-based positioning
+    const noiseX = p.noise(i * 20 + time * 0.05) * width;
+    const noiseY = p.noise(i * 20 + 50 + time * 0.08) * height;
+    
+    const x = noiseX + p.sin(phase) * motion.jitterAmount * width * 0.15;
+    const y = noiseY + p.cos(phase * 1.1) * motion.jitterAmount * height * 0.15;
+    
+    // Simplified size calculation
+    const sizeNoise = p.noise(x * noiseScale, y * noiseScale, time * 0.1);
+    const baseSize = (width + height) / 6;
+    const size = baseSize * (0.6 + sizeNoise * 0.6) * (1 + motion.pulseIntensity * 0.3);
+    
+    // Simplified color selection
+    const colorIndex = i % gradient.colors.length;
+    const nextColorIndex = (colorIndex + 1) % gradient.colors.length;
+    const lerpFactor = sizeNoise;
+    
+    const baseColor1 = p.color(gradient.colors[colorIndex]);
+    const baseColor2 = p.color(gradient.colors[nextColorIndex]);
+    let elementColor = p.lerpColor(baseColor1, baseColor2, lerpFactor);
+    elementColor = applyColorAdjustments(p, elementColor, colorAdjust);
+    
+    // Add transparency
+    const alpha = (0.25 + sizeNoise * 0.3) * gradient.blend * 120;
+    p.colorMode(p.RGB, 255);
+    const r = p.red(elementColor);
+    const g = p.green(elementColor);
+    const b = p.blue(elementColor);
+    elementColor = p.color(r, g, b, alpha);
+    
+    p.fill(elementColor);
+    p.noStroke();
+    
+    // Use simpler shapes - ellipses with noise-based distortion
+    const distortion = sizeNoise * 0.3;
+    p.ellipse(x, y, size * (1 + distortion), size * (1 - distortion * 0.5));
+  }
+  
+  p.pop();
 }
 
 /**
@@ -147,19 +286,32 @@ function drawRadialGradient(
 }
 
 /**
- * Draw film grain overlay
+ * Draw film grain overlay (optimized - samples fewer pixels)
  */
 function drawGrain(p: p5, settings: SceneSettings) {
+  if (settings.grain.intensity === 0) return;
+  
   p.push();
   p.loadPixels();
   
   const intensity = settings.grain.intensity / 100;
+  const sampleRate = Math.max(1, Math.floor(settings.grain.size)); // Sample every Nth pixel
   
-  for (let i = 0; i < p.pixels.length; i += 4) {
-    const noise = p.random(-intensity * 50, intensity * 50);
-    p.pixels[i] = p.constrain(p.pixels[i] + noise, 0, 255);     // R
-    p.pixels[i + 1] = p.constrain(p.pixels[i + 1] + noise, 0, 255); // G
-    p.pixels[i + 2] = p.constrain(p.pixels[i + 2] + noise, 0, 255); // B
+  // Only process a subset of pixels for better performance
+  for (let y = 0; y < p.height; y += sampleRate) {
+    for (let x = 0; x < p.width; x += sampleRate) {
+      const noise = p.random(-intensity * 30, intensity * 30);
+      
+      // Apply to a small block for better visual effect with fewer calculations
+      for (let dy = 0; dy < sampleRate && y + dy < p.height; dy++) {
+        for (let dx = 0; dx < sampleRate && x + dx < p.width; dx++) {
+          const blockIdx = ((y + dy) * p.width + (x + dx)) * 4;
+          p.pixels[blockIdx] = p.constrain(p.pixels[blockIdx] + noise, 0, 255);     // R
+          p.pixels[blockIdx + 1] = p.constrain(p.pixels[blockIdx + 1] + noise, 0, 255); // G
+          p.pixels[blockIdx + 2] = p.constrain(p.pixels[blockIdx + 2] + noise, 0, 255); // B
+        }
+      }
+    }
   }
   
   p.updatePixels();
@@ -200,18 +352,8 @@ function applyPixelation(p: p5, settings: SceneSettings) {
 /**
  * Apply post-processing effects
  */
-function applyPostFx(p: p5, settings: SceneSettings) {
+function applyPostFx(_p: p5, settings: SceneSettings) {
   const { postFx } = settings;
-  
-  // Vignette
-  if (postFx.vignetteStrength > 0) {
-    p.push();
-    p.noFill();
-    p.stroke(0, postFx.vignetteStrength * 255);
-    p.strokeWeight(p.width * 0.3);
-    p.ellipse(p.width / 2, p.height / 2, p.width * 1.5, p.height * 1.5);
-    p.pop();
-  }
   
   // RGB Split (simple offset approach)
   if (postFx.rgbSplit > 0) {

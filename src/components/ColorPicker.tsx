@@ -6,8 +6,8 @@ interface ColorPickerProps {
 
 export default function ColorPicker({ label, value, onChange }: ColorPickerProps) {
   return (
-    <div className="space-y-1">
-      <label className="text-sm text-neutral-300">{label}</label>
+    <div className="space-y-0.5">
+      <label className="text-xs text-neutral-300">{label}</label>
       <div className="flex items-center gap-2">
         <input
           type="color"

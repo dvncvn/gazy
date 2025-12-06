@@ -16,7 +16,9 @@ export function createKeyboardShortcuts(
   randomizeSettings: () => void,
   updateSettings: (updates: any) => void,
   settings: any,
-  cyclePreset: (direction: 'next' | 'prev') => void
+  cyclePreset: (direction: 'next' | 'prev') => void,
+  switchScene: (sceneId: string) => void,
+  availableScenes: any[]
 ): KeyboardShortcut[] {
   return [
     {
@@ -120,8 +122,7 @@ export function createKeyboardShortcuts(
     {
       key: '1',
       handler: () => {
-        // Scene switching - placeholder for now
-        console.log('Switch to scene 1');
+        switchScene(availableScenes[0]?.id || '');
       },
       description: 'Switch to scene 1',
       preventDefault: true,
@@ -129,8 +130,7 @@ export function createKeyboardShortcuts(
     {
       key: '2',
       handler: () => {
-        // Scene switching - placeholder for now
-        console.log('Switch to scene 2');
+        switchScene(availableScenes[1]?.id || '');
       },
       description: 'Switch to scene 2',
       preventDefault: true,
@@ -138,8 +138,7 @@ export function createKeyboardShortcuts(
     {
       key: '3',
       handler: () => {
-        // Scene switching - placeholder for now
-        console.log('Switch to scene 3');
+        switchScene(availableScenes[2]?.id || '');
       },
       description: 'Switch to scene 3',
       preventDefault: true,
@@ -172,7 +171,9 @@ export function setupKeyboardShortcuts(
   randomizeSettings: () => void,
   updateSettings: (updates: any) => void,
   settings: any,
-  cyclePreset: (direction: 'next' | 'prev') => void
+  cyclePreset: (direction: 'next' | 'prev') => void,
+  switchScene: (sceneId: string) => void,
+  availableScenes: any[]
 ): () => void {
   const shortcuts = createKeyboardShortcuts(
     toggleUI,
@@ -180,7 +181,9 @@ export function setupKeyboardShortcuts(
     randomizeSettings,
     updateSettings,
     settings,
-    cyclePreset
+    cyclePreset,
+    switchScene,
+    availableScenes
   );
   const shortcutMap = new Map<string, KeyboardShortcut>();
 

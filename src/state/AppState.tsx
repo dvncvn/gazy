@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { SceneSettings, defaultSceneSettings } from './sceneConfig';
 import { Preset, loadPresets, savePreset, updatePreset, deletePreset } from '../utils/presets';
+import { getDefaultScene, getSceneById, getSceneSettings, scenes } from '../utils/sceneRegistry';
 
 interface AppState {
   settings: SceneSettings;
@@ -19,17 +20,26 @@ interface AppState {
   deleteCurrentPreset: () => void;
   cyclePreset: (direction: 'next' | 'prev') => void;
   refreshPresets: () => void;
+  switchScene: (sceneId: string) => void;
+  availableScenes: typeof scenes;
 }
 
 const AppStateContext = createContext<AppState | undefined>(undefined);
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<SceneSettings>(defaultSceneSettings);
+  const defaultScene = getDefaultScene();
+  const [currentSceneId, setCurrentSceneId] = useState(defaultScene.id);
+  const [settings, setSettings] = useState<SceneSettings>(() => getSceneSettings(defaultScene));
   const [uiVisible, setUiVisible] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
-  const [currentSceneId] = useState('shoegaze-noise'); // TODO: Make this dynamic when we have multiple scenes
   const [currentPresetId, setCurrentPresetId] = useState<string | null>(null);
-  const [presets, setPresets] = useState<Preset[]>(() => loadPresets('shoegaze-noise'));
+  const [presets, setPresets] = useState<Preset[]>(() => loadPresets(defaultScene.id));
+
+  // Reload presets when scene changes
+  useEffect(() => {
+    setPresets(loadPresets(currentSceneId));
+    setCurrentPresetId(null);
+  }, [currentSceneId]);
 
   const updateSettings = (updates: Partial<SceneSettings>) => {
     setSettings((prev) => ({
@@ -149,6 +159,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setPresets(loadPresets(currentSceneId));
   };
 
+  const switchScene = (sceneId: string) => {
+    const scene = getSceneById(sceneId);
+    if (scene) {
+      setCurrentSceneId(sceneId);
+      setSettings(getSceneSettings(scene));
+      setCurrentPresetId(null);
+    }
+  };
+
   return (
     <AppStateContext.Provider
       value={{
@@ -168,6 +187,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         deleteCurrentPreset,
         cyclePreset,
         refreshPresets,
+        switchScene,
+        availableScenes: scenes,
       }}
     >
       {children}

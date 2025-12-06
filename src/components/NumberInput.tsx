@@ -24,8 +24,8 @@ export default function NumberInput({
   };
 
   return (
-    <div className="space-y-1">
-      <label className="text-sm text-neutral-300">{label}</label>
+    <div className="space-y-0.5">
+      <label className="text-xs text-neutral-300">{label}</label>
       <input
         type="number"
         min={min}

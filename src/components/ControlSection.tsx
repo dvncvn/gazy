@@ -17,15 +17,15 @@ export default function ControlSection({
     <div className="border-b border-neutral-700">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-neutral-800/50 transition-colors"
+        className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-neutral-800/50 transition-colors"
       >
-        <h3 className="text-sm font-medium text-neutral-200">{title}</h3>
+        <h3 className="text-xs font-medium text-neutral-200">{title}</h3>
         <span className="text-neutral-400 text-xs">
           {isOpen ? '▼' : '▶'}
         </span>
       </button>
       {isOpen && (
-        <div className="px-4 pb-4 space-y-3 pt-2">
+        <div className="px-3 pb-2 space-y-2 pt-1.5">
           {children}
         </div>
       )}

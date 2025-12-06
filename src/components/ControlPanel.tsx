@@ -10,9 +10,9 @@ export default function ControlPanel() {
   const { settings, updateSettings } = useAppState();
 
   return (
-    <div className="absolute right-0 top-0 bottom-0 w-80 bg-neutral-900 border-l border-neutral-800 overflow-y-auto z-10">
-      <div className="p-4">
-        <h2 className="text-lg font-semibold text-white mb-4">Controls</h2>
+    <div className="absolute right-0 top-0 bottom-0 w-72 bg-neutral-900 border-l border-neutral-800 overflow-y-auto z-10">
+      <div className="p-3">
+        <h2 className="text-base font-semibold text-white mb-2">Controls</h2>
 
         {/* Noise & Grain */}
         <ControlSection title="Noise & Grain">
@@ -82,11 +82,11 @@ export default function ControlPanel() {
               ))}
             </div>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {settings.gradient.colors.map((color, index) => (
               <ColorPicker
                 key={index}
-                label={`Color ${index + 1}`}
+                label={`C${index + 1}`}
                 value={color}
                 onChange={(newColor) => {
                   const newColors = [...settings.gradient.colors];
@@ -96,6 +96,17 @@ export default function ControlPanel() {
               />
             ))}
           </div>
+          <button
+            onClick={() => {
+              const newColors = settings.gradient.colors.map(() => 
+                `#${Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')}`
+              );
+              updateSettings({ gradient: { colors: newColors } });
+            }}
+            className="w-full px-2 py-1.5 text-xs bg-neutral-800 hover:bg-neutral-700 text-white rounded transition-colors"
+          >
+            Randomize Colors
+          </button>
           <Slider
             label="Gradient Angle"
             value={settings.gradient.angle}
@@ -203,16 +214,6 @@ export default function ControlPanel() {
             step={parameterRanges.postFx.blurAmount.step}
             onChange={(blurAmount) =>
               updateSettings({ postFx: { blurAmount } })
-            }
-          />
-          <Slider
-            label="Vignette Strength"
-            value={settings.postFx.vignetteStrength}
-            min={parameterRanges.postFx.vignetteStrength.min}
-            max={parameterRanges.postFx.vignetteStrength.max}
-            step={parameterRanges.postFx.vignetteStrength.step}
-            onChange={(vignetteStrength) =>
-              updateSettings({ postFx: { vignetteStrength } })
             }
           />
           <Slider
