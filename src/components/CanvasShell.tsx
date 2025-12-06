@@ -16,7 +16,7 @@ export default function CanvasShell({ children, settings, className = '' }: Canv
     <div 
       className={`w-full h-full relative ${className}`}
       style={{ 
-        backgroundColor: '#000',
+        backgroundColor: '#171717', // neutral-900
       }}
     >
       {children}

@@ -17,6 +17,7 @@ function AppContent() {
     togglePause,
     randomizeSettings,
     updateSettings,
+    cyclePreset,
   } = useAppState();
 
   // Set up keyboard shortcuts
@@ -26,13 +27,14 @@ function AppContent() {
       togglePause,
       randomizeSettings,
       updateSettings,
-      settings
+      settings,
+      cyclePreset
     );
     return cleanup;
-  }, [toggleUI, togglePause, randomizeSettings, updateSettings, settings]);
+  }, [toggleUI, togglePause, randomizeSettings, updateSettings, settings, cyclePreset]);
 
   return (
-    <div className="w-full h-full bg-black text-white overflow-hidden relative">
+    <div className="w-full h-full bg-neutral-900 text-white overflow-hidden relative">
       {/* Canvas */}
       <div className={`absolute inset-0 ${uiVisible ? 'right-80' : ''} ${uiVisible ? 'top-12' : ''} transition-all duration-300`}>
         <CanvasShell settings={settings}>

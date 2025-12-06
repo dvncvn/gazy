@@ -7,11 +7,11 @@ interface ToggleProps {
 export default function Toggle({ label, enabled, onChange }: ToggleProps) {
   return (
     <div className="flex items-center justify-between">
-      <label className="text-sm text-gray-300">{label}</label>
+      <label className="text-sm text-neutral-300">{label}</label>
       <button
         onClick={() => onChange(!enabled)}
         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-          enabled ? 'bg-purple-600' : 'bg-gray-700'
+          enabled ? 'bg-purple-600' : 'bg-neutral-700'
         }`}
       >
         <span

@@ -10,7 +10,7 @@ export default function ControlPanel() {
   const { settings, updateSettings } = useAppState();
 
   return (
-    <div className="absolute right-0 top-0 bottom-0 w-80 bg-gray-900/95 backdrop-blur-sm border-l border-gray-800 overflow-y-auto z-10">
+    <div className="absolute right-0 top-0 bottom-0 w-80 bg-neutral-900 border-l border-neutral-800 overflow-y-auto z-10">
       <div className="p-4">
         <h2 className="text-lg font-semibold text-white mb-4">Controls</h2>
 
@@ -55,7 +55,7 @@ export default function ControlPanel() {
                   grain: { seed: Math.floor(Math.random() * 10000) },
                 })
               }
-              className="px-3 py-1.5 text-xs bg-gray-800 hover:bg-gray-700 text-white rounded transition-colors"
+              className="px-3 py-1.5 text-xs bg-neutral-800 hover:bg-neutral-700 text-white rounded transition-colors"
             >
               Random
             </button>
@@ -65,7 +65,7 @@ export default function ControlPanel() {
         {/* Gradient & Color */}
         <ControlSection title="Gradient & Color">
           <div className="space-y-1">
-            <label className="text-sm text-gray-300">Gradient Mode</label>
+            <label className="text-sm text-neutral-300">Gradient Mode</label>
             <div className="flex gap-2">
               {(['linear', 'radial', 'multi'] as const).map((mode) => (
                 <button
@@ -74,7 +74,7 @@ export default function ControlPanel() {
                   className={`flex-1 px-3 py-1.5 text-xs rounded transition-colors ${
                     settings.gradient.mode === mode
                       ? 'bg-purple-600 text-white'
-                      : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                      : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
                   }`}
                 >
                   {mode.charAt(0).toUpperCase() + mode.slice(1)}

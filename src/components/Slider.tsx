@@ -20,8 +20,8 @@ export default function Slider({
   return (
     <div className="space-y-1">
       <div className="flex justify-between items-center">
-        <label className="text-sm text-gray-300">{label}</label>
-        <span className="text-xs text-gray-400">
+        <label className="text-sm text-neutral-300">{label}</label>
+        <span className="text-xs text-neutral-400">
           {value.toFixed(unit === '%' ? 0 : step < 1 ? 2 : 0)}
           {unit}
         </span>
@@ -33,7 +33,7 @@ export default function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500"
+        className="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-purple-500"
       />
     </div>
   );

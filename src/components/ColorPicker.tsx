@@ -7,19 +7,19 @@ interface ColorPickerProps {
 export default function ColorPicker({ label, value, onChange }: ColorPickerProps) {
   return (
     <div className="space-y-1">
-      <label className="text-sm text-gray-300">{label}</label>
+      <label className="text-sm text-neutral-300">{label}</label>
       <div className="flex items-center gap-2">
         <input
           type="color"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-8 w-16 cursor-pointer rounded border border-gray-600 bg-transparent"
+          className="h-8 w-16 cursor-pointer rounded border border-neutral-600 bg-transparent"
         />
         <input
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="flex-1 px-2 py-1 text-sm bg-gray-800 border border-gray-600 rounded text-white focus:outline-none focus:border-purple-500"
+          className="flex-1 px-2 py-1 text-sm bg-neutral-800 border border-neutral-600 rounded text-white focus:outline-none focus:border-purple-500"
           placeholder="#000000"
         />
       </div>

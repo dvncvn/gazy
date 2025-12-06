@@ -1,14 +1,24 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { SceneSettings, defaultSceneSettings } from './sceneConfig';
+import { Preset, loadPresets, savePreset, updatePreset, deletePreset } from '../utils/presets';
 
 interface AppState {
   settings: SceneSettings;
   uiVisible: boolean;
   isPaused: boolean;
+  currentSceneId: string;
+  currentPresetId: string | null;
+  presets: Preset[];
   updateSettings: (updates: Partial<SceneSettings>) => void;
   toggleUI: () => void;
   togglePause: () => void;
   randomizeSettings: () => void;
+  loadPreset: (presetId: string) => void;
+  saveCurrentAsPreset: (name: string) => Preset;
+  updateCurrentPreset: () => void;
+  deleteCurrentPreset: () => void;
+  cyclePreset: (direction: 'next' | 'prev') => void;
+  refreshPresets: () => void;
 }
 
 const AppStateContext = createContext<AppState | undefined>(undefined);
@@ -17,6 +27,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<SceneSettings>(defaultSceneSettings);
   const [uiVisible, setUiVisible] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
+  const [currentSceneId] = useState('shoegaze-noise'); // TODO: Make this dynamic when we have multiple scenes
+  const [currentPresetId, setCurrentPresetId] = useState<string | null>(null);
+  const [presets, setPresets] = useState<Preset[]>(() => loadPresets('shoegaze-noise'));
 
   const updateSettings = (updates: Partial<SceneSettings>) => {
     setSettings((prev) => ({
@@ -73,6 +86,67 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         rgbSplit: Math.random(),
       },
     });
+    setCurrentPresetId(null); // Clear preset when randomizing
+  };
+
+  const loadPreset = (presetId: string) => {
+    const preset = presets.find((p) => p.id === presetId);
+    if (preset) {
+      setSettings(preset.settings);
+      setCurrentPresetId(presetId);
+    }
+  };
+
+  const saveCurrentAsPreset = (name: string): Preset => {
+    const preset = savePreset(currentSceneId, {
+      name,
+      settings,
+    });
+    setPresets([...presets, preset]);
+    setCurrentPresetId(preset.id);
+    return preset;
+  };
+
+  const updateCurrentPreset = () => {
+    if (!currentPresetId) return;
+    
+    const updated = updatePreset(currentSceneId, currentPresetId, {
+      settings,
+    });
+    
+    if (updated) {
+      setPresets(presets.map((p) => (p.id === currentPresetId ? updated : p)));
+    }
+  };
+
+  const deleteCurrentPreset = () => {
+    if (!currentPresetId) return;
+    
+    if (deletePreset(currentSceneId, currentPresetId)) {
+      setPresets(presets.filter((p) => p.id !== currentPresetId));
+      setCurrentPresetId(null);
+    }
+  };
+
+  const cyclePreset = (direction: 'next' | 'prev') => {
+    if (presets.length === 0) return;
+    
+    const currentIndex = currentPresetId
+      ? presets.findIndex((p) => p.id === currentPresetId)
+      : -1;
+    
+    let newIndex: number;
+    if (direction === 'next') {
+      newIndex = currentIndex < presets.length - 1 ? currentIndex + 1 : 0;
+    } else {
+      newIndex = currentIndex > 0 ? currentIndex - 1 : presets.length - 1;
+    }
+    
+    loadPreset(presets[newIndex].id);
+  };
+
+  const refreshPresets = () => {
+    setPresets(loadPresets(currentSceneId));
   };
 
   return (
@@ -81,10 +155,19 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         settings,
         uiVisible,
         isPaused,
+        currentSceneId,
+        currentPresetId,
+        presets,
         updateSettings,
         toggleUI,
         togglePause,
         randomizeSettings,
+        loadPreset,
+        saveCurrentAsPreset,
+        updateCurrentPreset,
+        deleteCurrentPreset,
+        cyclePreset,
+        refreshPresets,
       }}
     >
       {children}

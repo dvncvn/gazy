@@ -25,7 +25,7 @@ export default function NumberInput({
 
   return (
     <div className="space-y-1">
-      <label className="text-sm text-gray-300">{label}</label>
+      <label className="text-sm text-neutral-300">{label}</label>
       <input
         type="number"
         min={min}
@@ -33,7 +33,7 @@ export default function NumberInput({
         step={step}
         value={value}
         onChange={handleChange}
-        className="w-full px-2 py-1 text-sm bg-gray-800 border border-gray-600 rounded text-white focus:outline-none focus:border-purple-500"
+        className="w-full px-2 py-1 text-sm bg-neutral-800 border border-neutral-600 rounded text-white focus:outline-none focus:border-purple-500"
       />
     </div>
   );

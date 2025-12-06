@@ -15,7 +15,8 @@ export function createKeyboardShortcuts(
   togglePause: () => void,
   randomizeSettings: () => void,
   updateSettings: (updates: any) => void,
-  settings: any
+  settings: any,
+  cyclePreset: (direction: 'next' | 'prev') => void
 ): KeyboardShortcut[] {
   return [
     {
@@ -146,8 +147,7 @@ export function createKeyboardShortcuts(
     {
       key: '[',
       handler: () => {
-        // Preset cycling - placeholder for now
-        console.log('Previous preset');
+        cyclePreset('prev');
       },
       description: 'Previous preset',
       preventDefault: true,
@@ -155,8 +155,7 @@ export function createKeyboardShortcuts(
     {
       key: ']',
       handler: () => {
-        // Preset cycling - placeholder for now
-        console.log('Next preset');
+        cyclePreset('next');
       },
       description: 'Next preset',
       preventDefault: true,
@@ -172,14 +171,16 @@ export function setupKeyboardShortcuts(
   togglePause: () => void,
   randomizeSettings: () => void,
   updateSettings: (updates: any) => void,
-  settings: any
+  settings: any,
+  cyclePreset: (direction: 'next' | 'prev') => void
 ): () => void {
   const shortcuts = createKeyboardShortcuts(
     toggleUI,
     togglePause,
     randomizeSettings,
     updateSettings,
-    settings
+    settings,
+    cyclePreset
   );
   const shortcutMap = new Map<string, KeyboardShortcut>();
 

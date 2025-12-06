@@ -14,13 +14,13 @@ export default function ControlSection({
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-b border-gray-700">
+    <div className="border-b border-neutral-700">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-gray-800/50 transition-colors"
+        className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-neutral-800/50 transition-colors"
       >
-        <h3 className="text-sm font-medium text-gray-200">{title}</h3>
-        <span className="text-gray-400 text-xs">
+        <h3 className="text-sm font-medium text-neutral-200">{title}</h3>
+        <span className="text-neutral-400 text-xs">
           {isOpen ? '▼' : '▶'}
         </span>
       </button>
