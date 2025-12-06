@@ -1,0 +1,102 @@
+import { createContext, useContext, useState, ReactNode } from 'react';
+import { SceneSettings, defaultSceneSettings } from './sceneConfig';
+
+interface AppState {
+  settings: SceneSettings;
+  uiVisible: boolean;
+  isPaused: boolean;
+  updateSettings: (updates: Partial<SceneSettings>) => void;
+  toggleUI: () => void;
+  togglePause: () => void;
+  randomizeSettings: () => void;
+}
+
+const AppStateContext = createContext<AppState | undefined>(undefined);
+
+export function AppStateProvider({ children }: { children: ReactNode }) {
+  const [settings, setSettings] = useState<SceneSettings>(defaultSceneSettings);
+  const [uiVisible, setUiVisible] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const updateSettings = (updates: Partial<SceneSettings>) => {
+    setSettings((prev) => ({
+      ...prev,
+      ...Object.entries(updates).reduce((acc, [key, value]) => {
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          acc[key] = { ...prev[key as keyof SceneSettings], ...value };
+        } else {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as Partial<SceneSettings>),
+    }));
+  };
+
+  const toggleUI = () => setUiVisible((prev) => !prev);
+  const togglePause = () => setIsPaused((prev) => !prev);
+
+  const randomizeSettings = () => {
+    setSettings({
+      grain: {
+        enabled: Math.random() > 0.5,
+        intensity: Math.random() * 100,
+        size: Math.random() * 9 + 1,
+        seed: Math.floor(Math.random() * 10000),
+      },
+      gradient: {
+        mode: ['linear', 'radial', 'multi'][Math.floor(Math.random() * 3)] as 'linear' | 'radial' | 'multi',
+        colors: [
+          `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+          `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+          `#${Math.floor(Math.random() * 16777215).toString(16)}`,
+        ],
+        blend: Math.random(),
+        angle: Math.random() * 360,
+      },
+      pixelation: {
+        enabled: Math.random() > 0.7,
+        size: Math.random() * 79 + 1,
+      },
+      colorAdjust: {
+        hueShift: Math.random() * 360,
+        saturation: Math.random() * 2,
+        brightness: Math.random() * 2,
+      },
+      motion: {
+        driftSpeed: Math.random(),
+        jitterAmount: Math.random(),
+        pulseIntensity: Math.random(),
+      },
+      postFx: {
+        blurAmount: Math.random() * 40,
+        vignetteStrength: Math.random(),
+        rgbSplit: Math.random(),
+      },
+    });
+  };
+
+  return (
+    <AppStateContext.Provider
+      value={{
+        settings,
+        uiVisible,
+        isPaused,
+        updateSettings,
+        toggleUI,
+        togglePause,
+        randomizeSettings,
+      }}
+    >
+      {children}
+    </AppStateContext.Provider>
+  );
+}
+
+export function useAppState() {
+  const context = useContext(AppStateContext);
+  if (context === undefined) {
+    throw new Error('useAppState must be used within an AppStateProvider');
+  }
+  return context;
+}
+
